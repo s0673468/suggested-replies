@@ -22,13 +22,13 @@ up (T3 Code, Claude Code, Codex). The files:
 
 ## How to run and check it
 
-There is no CI. Before a change lands:
+CI (`.github/workflows/check.yml`) runs on every push, pull request and nightly:
 
-1. `shellcheck install.sh` (the repository gate).
-2. Run `install.sh` with `HOME` set to a temporary folder that contains `.claude`
-   and `.codex`, and with `CLAUDE_CONFIG_DIR` and `CODEX_HOME` unset: install
-   twice (the second run must report `updated`, and the block must appear exactly
-   once in each file), then `--uninstall` (files the script created are removed).
+1. `shellcheck install.sh tests/check.sh` (the repository gate).
+2. `bash tests/check.sh`: in a temporary `HOME` with `.claude` and `.codex`, it
+   installs, reinstalls (file unchanged, block exactly once, existing text kept),
+   uninstalls (original text back, files the script created removed) and checks
+   that a missing agent is skipped.
 
 ## What must not break
 
