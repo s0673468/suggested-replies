@@ -62,8 +62,8 @@ The full text is in [`snippet.md`](snippet.md). Edit it if you want different ru
 
 ## Uninstall
 
-`suggested-replies/install.sh --uninstall`, or ask your agent to remove the
-`suggested-replies` block. Only the text between its markers is touched.
+From the cloned folder, run `./install.sh --uninstall`. You can also ask your
+agent to remove the `suggested-replies` block and its two marker lines.
 
 ## License
 
