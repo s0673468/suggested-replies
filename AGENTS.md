@@ -22,13 +22,18 @@ up (T3 Code, Claude Code, Codex). The files:
 
 ## How to run and check it
 
-CI (`.github/workflows/check.yml`) runs on every push, pull request and nightly:
+Follow the shared **How we work with tests** rule (`tests-work`).
 
-1. `shellcheck install.sh tests/check.sh` (the repository gate).
-2. `bash tests/check.sh`: in a temporary `HOME` with `.claude` and `.codex`, it
-   installs, reinstalls (file unchanged, block exactly once, existing text kept),
-   uninstalls (original text back, files the script created removed) and checks
-   that a missing agent is skipped.
+Run the main path from the repository root with `bash tests/check.sh`. Keep
+its checks that the block is added once, existing text survives, reinstalling
+leaves the existing file unchanged, uninstall restores the original file and
+removes the new file, and a missing config directory stays absent. The script
+uses a temporary `HOME`.
+
+Run the full gate from the repository root with
+`shellcheck install.sh tests/check.sh && bash tests/check.sh`.
+CI (`.github/workflows/check.yml`) runs both steps on pushes to `main`, pull
+requests, nightly and on manual dispatch.
 
 ## What must not break
 
