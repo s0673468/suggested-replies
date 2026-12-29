@@ -64,6 +64,8 @@ reject() {
     cmp "$other" "$home/bad" || fail "changed the malformed file"
   done
 }
+printf 'prefix\n%s v0 -->\nold\n%s\nsuffix\n' "$start" "$end" > "$file"
+cp "$file" "$home/expected"
 printf '%s v1 -->\nkeep these rules\n' "$start" > "$other"
 reject
 printf '%s\n' "$end" > "$other"
@@ -72,8 +74,16 @@ printf '%s v1 -->\n%s v1 -->\n%s\n' "$start" "$start" "$end" > "$other"
 reject
 cat "$repo/snippet.md" "$repo/snippet.md" > "$other"
 reject
+printf 'prefix\n%s -->\n  %s\nKEEP THIS RULE\n%s\nsuffix\n' "$start" "$end" "$end" > "$other"
+reject
+printf 'prefix\n%s --> %s\nKEEP THIS RULE\n%s\nsuffix\n' "$start" "$end" "$end" > "$other"
+reject
+printf 'prefix\n%s -->\n\t%s v0 -->\nKEEP THIS RULE\n%s\nsuffix\n' "$start" "$start" "$end" > "$other"
+reject
 
 # Both names may point to one instruction file, even an empty one.
+printf 'first\nlast\n\n' > "$file"
+cp "$file" "$home/expected"
 mv "$other" "$home/unused"
 ln -s "$file" "$other"
 custom

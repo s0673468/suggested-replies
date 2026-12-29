@@ -18,18 +18,22 @@ trap 'rm -rf "$work"' EXIT
 bounds() {
   LC_ALL=C awk '
     { offset = bytes; bytes += length($0) + 1 }
-    /^<!-- suggested-replies:start/ {
-      if (first || $0 !~ /^<!-- suggested-replies:start([[:space:]].*)?-->\r?$/) exit 1
+    # Never overlook an indented, inline or second marker within a block.
+    tolower($0) ~ /<!--[[:space:]]*suggested-replies[[:space:]]*:[[:space:]]*(start|end)/ {
+      sub(/\r$/, "")
+      if ($0 == "<!-- suggested-replies:end -->") {
+        if (!first || last) exit 1
+        last = bytes
+        next
+      }
+      if (first || $0 !~ /^<!-- suggested-replies:start([[:space:]].*)?-->$/ ||
+          index($0, "-->") != length($0) - 2 || index(substr($0, 5), "<!--")) exit 1
       first = offset + 1
       if ($3 ~ /^gap=/) {
         if ($3 !~ /^gap=[12]$/ || !blank) exit 1
         gap = substr($3, 5) + 0
         if (offset <= gap) exit 1
       }
-    }
-    /^<!-- suggested-replies:end/ {
-      if (!first || last || $0 !~ /^<!-- suggested-replies:end -->\r?$/) exit 1
-      last = bytes
     }
     { blank = ($0 == "") }
     END { if (first && !last) exit 1; print first+0, last+0, gap+0 }
