@@ -11,6 +11,19 @@ run() { env -u CLAUDE_CONFIG_DIR -u CODEX_HOME HOME="$home" bash "$repo/install.
 fail() { echo "FAIL: $*" >&2; exit 1; }
 start='<!-- suggested-replies:start'
 
+# Catch BSD head's rejection of zero-byte reads on Linux too. A newly
+# created file starts with the block and has no prefix to copy.
+mkdir "$home/bin"
+real_head=$(command -v head)
+export real_head
+cat > "$home/bin/head" <<'EOF'
+#!/usr/bin/env bash
+if [[ ${1-} == -c && ${2-} == 0 ]]; then echo "invalid byte count" >&2; exit 1; fi
+exec "$real_head" "$@"
+EOF
+chmod +x "$home/bin/head"
+export PATH="$home/bin:$PATH"
+
 run
 for f in "$home/.claude/CLAUDE.md" "$home/.codex/AGENTS.md"; do
   [ "$(grep -cF "$start" "$f")" = 1 ] || fail "block not added exactly once to $f"
@@ -45,6 +58,19 @@ for original in $'# Notes\n\n\n' $'Café ☕\r\n' 'no final newline'; do
   cmp "$file" "$home/installed" || fail "custom reinstall changed the file"
   custom --uninstall
   cmp "$file" "$home/before" || fail "changed text or line endings"
+done
+
+# If a new instruction now follows the block, it needs its own line.
+for original in 'first rule' $'first rule\n'; do
+  printf '%s' "$original" > "$file"
+  custom
+  printf '%s\n' '- added rule' >> "$file"
+  cp "$file" "$home/installed"
+  custom
+  cmp "$file" "$home/installed" || fail "reinstall changed the separator"
+  custom --uninstall
+  printf 'first rule\n- added rule\n' > "$home/expected"
+  cmp "$file" "$home/expected" || fail "joined unrelated instructions"
 done
 
 # Update an older block in place, including when it sits between two rules.

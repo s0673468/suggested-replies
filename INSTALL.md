@@ -52,5 +52,6 @@ with two or three numbered next steps, and the user can answer with just a numbe
 Delete the lines from `<!-- suggested-replies:start` through
 `<!-- suggested-replies:end -->`, or run `./install.sh --uninstall` from the
 cloned folder. The script removes its own separator and preserves surrounding
-blank lines. It deletes a file only if the block was all it held. Linked files
-stay in place even when empty.
+blank lines. If you added text after the block, the script keeps the line
+break needed to separate it from the preceding rule. It deletes a file only
+if the block was all it held. Linked files stay in place even when empty.

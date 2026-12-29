@@ -46,8 +46,13 @@ render() {
   span=$(bounds "$src") || fail "Check the suggested-replies markers in $dest"
   read -r first last gap <<< "$span"
   if (( first )); then
-    if [[ $mode == --uninstall ]]; then first=$((first - gap)); fi
-    head -c "$((first - 1))" "$src"
+    if [[ $mode == --uninstall ]]; then
+      # A file without a final newline gained two. Keep one when a rule
+      # has since been appended, so it stays separate from the original.
+      if (( gap == 2 )) && [[ $(wc -c < "$src") -gt $last ]]; then gap=1; fi
+      first=$((first - gap))
+    fi
+    if (( first > 1 )); then head -c "$((first - 1))" "$src"; fi
   else
     cat "$src"
     if [[ $mode == install && -s $src ]]; then
