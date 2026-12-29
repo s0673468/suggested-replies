@@ -23,8 +23,12 @@ with two or three numbered next steps, and the user can answer with just a numbe
    `AGENTS.md` instead.
 
 3. **Add the block to each file.**
-   - If the file already has `<!-- suggested-replies:start`, replace everything
-     from that line through `<!-- suggested-replies:end -->` with the new block.
+   - Check all files before writing. Stop if a marker is missing its partner,
+     blocks overlap or a file contains multiple blocks. Leave the files intact
+     and show the user where the markers need attention.
+   - For one complete block, replace it in place. Preserve any `gap=1` or
+     `gap=2` in the opening comment. It records how many line breaks the
+     script added to separate the block from existing instructions.
    - If the file already has a similar rule (search for "suggested replies",
      "follow-up" or "next steps"), tell the user instead of adding a second one.
    - If a tool generates the file (its header says so), add the block to that
@@ -47,4 +51,6 @@ with two or three numbered next steps, and the user can answer with just a numbe
 
 Delete the lines from `<!-- suggested-replies:start` through
 `<!-- suggested-replies:end -->`, or run `./install.sh --uninstall` from the
-cloned folder. The script deletes a file only if the block was all it held.
+cloned folder. The script removes its own separator and preserves surrounding
+blank lines. It deletes a file only if the block was all it held. Linked files
+stay in place even when empty.

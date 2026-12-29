@@ -28,7 +28,10 @@ Run the main path from the repository root with `bash tests/check.sh`. Keep
 its checks that the block is added once, existing text survives, reinstalling
 leaves the existing file unchanged, uninstall restores the original file and
 removes the new file, and a missing config directory stays absent. The script
-uses a temporary `HOME`.
+uses a temporary `HOME`. It also checks separate config roots, shared links,
+line endings, and refusal before a partial edit when the second file is
+malformed. For a failure, run `bash -x tests/check.sh` on the synthetic files.
+Avoid tracing a real installation, which could expose local paths.
 
 Run the full gate from the repository root with
 `shellcheck install.sh tests/check.sh && bash tests/check.sh`.
@@ -66,4 +69,5 @@ raw `snippet.md` URL in `INSTALL.md`. There is no package or release step.
 
 - `README.md`: what it does, the rules and why each exists.
 - `INSTALL.md`: the agent-facing install and uninstall contract.
-- `snippet.md`, `install.sh`.
+- `snippet.md` holds the wording. In `install.sh`, `bounds` checks marker
+  pairs, `render` prepares the replacement and the final loop verifies writes.
