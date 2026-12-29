@@ -55,3 +55,19 @@ cloned folder. The script removes its own separator and preserves surrounding
 blank lines. If you added text after the block, the script keeps the line
 break needed to separate it from the preceding rule. It deletes a file only
 if the block was all it held. Linked files stay in place even when empty.
+
+## If the script stops
+
+Back up both files and verify the copies before editing. If a marker is
+missing, duplicated or nested, stop and inspect the copies with the user.
+
+- **“Check the suggested-replies markers” after moving a block or changing
+  line endings.** With exactly one complete block, check whether its original
+  blank line has changed or disappeared. If so, remove only the ` gap=1` or
+  ` gap=2` field from the opening comment. Leave the surrounding lines in
+  place. Run the command again and compare those lines with the backup.
+- **“Cannot write” during uninstall.** If the read-only file has no block,
+  skip just that file for this command. For a read-only Claude file, run
+  `CLAUDE_CONFIG_DIR=/dev/null ./install.sh --uninstall`. For a read-only
+  Codex file, run `CODEX_HOME=/dev/null ./install.sh --uninstall`. Check that
+  the other file lost only the managed block and its separator.

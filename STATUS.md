@@ -1,18 +1,20 @@
 # Suggested Replies
 
 ## Now
-The installer validates both instruction files before writing. A block at the
-start of a file needs no prefix. When a new rule follows the block, removal
-keeps the line break that separates it from a preceding rule.
+[#4](https://github.com/s0673468/suggested-replies/pull/4) merged as `6ba5bbb`.
+The installer checks both files before writing and keeps rules on separate
+lines after removal. Linux and macOS fixtures passed.
 
 ## Next
-Use a temporary home and exercise install, reinstall and uninstall. Compare
-the remaining instructions byte for byte, including the final newline.
+Use a temporary home to reproduce the cases below. Compare both files byte
+for byte before and after each refusal, including the final newline.
 
 ## Open
-[#4](https://github.com/s0673468/suggested-replies/pull/4) covers two issues
-with uninstalling. The local fixes passed on Linux and macOS. Check the
-pull request for the current release state.
+Two cases stop before either file changes. See [recovery steps](INSTALL.md#if-the-script-stops).
+
+- Moving a block to the top, replacing its blank line or converting the file
+  to CRLF can leave an invalid `gap` marker.
+- A read-only file with no block prevents removal from the other file.
 
 ## Running
 No installation is required to run the fixture tests.
